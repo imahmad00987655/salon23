@@ -398,14 +398,16 @@ const POSBilling = () => {
     const pkg = packages.find((p) => p.id === packageId);
     if (!pkg || !defaultEmployee) return;
 
-    const existing = cart.find((c) => c.serviceId === packageId);
+    // Prefix so package line items never collide with regular service IDs in invoices.
+    const cartServiceId = `pkg-${pkg.id}`;
+    const existing = cart.find((c) => c.serviceId === cartServiceId);
     if (existing) {
-      setCart(cart.map((c) => (c.serviceId === packageId ? { ...c, quantity: c.quantity + 1 } : c)));
+      setCart(cart.map((c) => (c.serviceId === cartServiceId ? { ...c, quantity: c.quantity + 1 } : c)));
     } else {
       setCart([
         ...cart,
         {
-          serviceId: pkg.id,
+          serviceId: cartServiceId,
           serviceName: pkg.name,
           price: pkg.discountedPrice,
           quantity: 1,
