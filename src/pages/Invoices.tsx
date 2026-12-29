@@ -143,12 +143,15 @@ const Invoices = () => {
   }, [search, fromDate, toDate, paymentStatusFilter, paymentMethodFilter, customerFilter, canFilterPaymentMethod]);
 
   const handleDeleteInvoice = async (tx: Transaction) => {
-    if (!isSuperAdmin || !window.confirm(`Delete invoice ${tx.invoiceNumber}? This cannot be undone.`)) return;
+    if (!isSuperAdmin || !window.confirm(`Delete invoice ${tx.invoiceNumber}? It will be moved to Deleted Records.`)) return;
     setActionError(null);
     try {
       const res = await fetch(`${TRANSACTIONS_API_BASE}?id=${tx.id}`, {
         method: "DELETE",
-        headers: { "X-User-Role": user?.role ?? "" },
+        headers: {
+          "X-User-Role": user?.role ?? "",
+          "X-User-Id": user?.id ?? "",
+        },
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error((data.error as string) || "Delete failed");

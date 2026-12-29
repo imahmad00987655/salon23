@@ -15,8 +15,8 @@ const USER_STORAGE_KEY = "salon-spark:user";
 
 export const ROLE_PERMISSIONS: Record<UserRole, string[]> = {
   admin: ["/", "/pos", "/customers", "/services", "/packages", "/memberships", "/discounts", "/employees", "/reports", "/invoices", "/expenses", "/customer-balances", "/settings"],
-  super_admin: ["/", "/pos", "/customers", "/services", "/packages", "/memberships", "/discounts", "/employees", "/reports", "/invoices", "/expenses", "/customer-balances", "/settings"],
-  manager: ["/", "/pos", "/customers", "/services", "/packages", "/memberships", "/discounts", "/employees", "/reports", "/invoices", "/expenses", "/customer-balances"],
+  super_admin: ["/", "/pos", "/customers", "/services", "/packages", "/memberships", "/discounts", "/employees", "/reports", "/invoices", "/expenses", "/deleted-records", "/customer-balances", "/settings"],
+  manager: ["/", "/pos", "/customers", "/services", "/packages", "/memberships", "/discounts", "/employees", "/reports", "/invoices", "/expenses", "/deleted-records", "/customer-balances"],
   cashier: ["/pos", "/customers", "/discounts", "/reports", "/expenses", "/customer-balances"],
 };
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Expense } from "@/types/pos";
-import { Plus, Pencil, Trash2, X } from "lucide-react";
+import { Plus, Pencil, Trash2, X, Search } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { downloadCsv } from "@/lib/exporting";
 import { getApiOrigin } from "@/lib/apiBase";
@@ -15,6 +15,7 @@ const Expenses = () => {
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Expense | null>(null);
+  const [search, setSearch] = useState("");
 
   const canEditDelete = user?.role === "admin" || user?.role === "super_admin";
   // Manager + admin roles get date filters (From/To) to review expenses by range.
@@ -106,18 +107,28 @@ const Expenses = () => {
   }, []);
 
   const filteredExpenses = useMemo(() => {
-    if (!canAccessDate) return expenses;
-
-    const from = customFrom || null;
-    const to = customTo || null;
+    const from = canAccessDate ? customFrom || null : null;
+    const to = canAccessDate ? customTo || null : null;
+    const q = search.trim().toLowerCase();
 
     return expenses.filter((e) => {
       const d = e.expenseDate;
       if (from && d < from) return false;
       if (to && d > to) return false;
-      return true;
+      if (!q) return true;
+      const haystack = [
+        e.title,
+        e.notes,
+        e.createdByName ?? "",
+        e.expenseDate,
+        e.paymentMethod ?? "",
+        String(e.amount ?? ""),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(q);
     });
-  }, [canAccessDate, customFrom, customTo, expenses]);
+  }, [canAccessDate, customFrom, customTo, expenses, search]);
 
   const totalAmount = useMemo(
     () => filteredExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0),
@@ -188,13 +199,16 @@ const Expenses = () => {
   };
 
   const handleDelete = async (item: Expense) => {
-    if (!canEditDelete || !window.confirm(`Delete expense "${item.title}"?`)) return;
+    if (!canEditDelete || !window.confirm(`Delete expense "${item.title}"? It will be moved to Deleted Records.`)) return;
     try {
       setLoading(true);
       setError(null);
       const res = await fetch(`${EXPENSES_API_BASE}?id=${item.id}`, {
         method: "DELETE",
-        headers: { "X-User-Role": user?.role ?? "" },
+        headers: {
+          "X-User-Role": user?.role ?? "",
+          "X-User-Id": user?.id ?? "",
+        },
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -310,6 +324,21 @@ const Expenses = () => {
           </p>
         </div>
       )}
+
+      <div className="relative max-w-md w-full">
+        <label htmlFor="expense-search" className="sr-only">
+          Search expenses
+        </label>
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <input
+          id="expense-search"
+          type="text"
+          placeholder="Search by title, notes, amount, or created by..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full pl-9 pr-4 py-2 bg-card text-foreground text-sm rounded-md border border-border focus:outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground"
+        />
+      </div>
 
       <div className="bg-card border border-border rounded-lg overflow-hidden overflow-x-auto">
         <table className="w-full text-sm min-w-[700px]">

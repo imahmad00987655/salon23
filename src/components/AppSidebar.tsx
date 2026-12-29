@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, ShoppingCart, Users, Scissors, Gift, Percent,
   UserCog, BarChart3, Settings, Moon, Sun, LogOut, ChevronLeft, FileText, ReceiptText, Wallet,
-  CreditCard,
+  CreditCard, Archive,
 } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -21,6 +21,7 @@ const navItems = [
   { label: "Reports", icon: BarChart3, path: "/reports" },
   { label: "Invoices", icon: FileText, path: "/invoices" },
   { label: "Expenses", icon: ReceiptText, path: "/expenses" },
+  { label: "Deleted Records", icon: Archive, path: "/deleted-records" },
   { label: "Customer Balances", icon: Wallet, path: "/customer-balances" },
   { label: "Settings", icon: Settings, path: "/settings" },
 ];
